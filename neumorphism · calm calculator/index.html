@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>neumorphism · calm calculator</title>
+    <!-- Poppins font – clean & modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #e0e5ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* ---------- MAIN CALCULATOR (NEUMORPH) ---------- */
+        .calculator {
+            max-width: 400px;
+            width: 100%;
+            background: #e0e5ec;
+            border-radius: 40px;
+            padding: 1.8rem 1.5rem 2rem 1.5rem;
+            box-shadow: 
+                20px 20px 30px #babecc,
+                -20px -20px 30px #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        /* ---------- DISPLAY (INSET SOFT SHADOW) ---------- */
+        .display {
+            background: #e0e5ec;
+            border-radius: 25px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            text-align: right;
+            font-size: 2.4rem;
+            font-weight: 400;
+            color: #2d4059;
+            letter-spacing: 1px;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 5.5rem;
+            box-shadow: 
+                inset 6px 6px 12px #babecc,
+                inset -6px -6px 12px #ffffff;
+            transition: box-shadow 0.2s;
+        }
+
+        /* ---------- BUTTON GRID (4 COLUMNS) ---------- */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        /* ---------- BASE BUTTON STYLE (NEUMORPH OUTER) ---------- */
+        .button-grid button {
+            border: none;
+            background: #e0e5ec;
+            font-size: 1.6rem;
+            font-weight: 400;
+            color: #2d4059;
+            border-radius: 20px;
+            aspect-ratio: 1 / 1;              /* square buttons */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 
+                8px 8px 16px #babecc,
+                -8px -8px 16px #ffffff;
+            transition: all 0.12s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* hover – slight brightness change (still keeping neumorph) */
+        .button-grid button:hover {
+            filter: brightness(0.97);
+        }
+
+        /* active – pressed inset effect */
+        .button-grid button:active {
+            box-shadow: 
+                inset 6px 6px 12px #babecc,
+                inset -6px -6px 12px #ffffff;
+            filter: brightness(1);
+            transform: scale(0.98);
+        }
+
+        /* ---------- OPERATOR BUTTONS (ORANGE/RED ACCENT) ---------- */
+        .button-grid .operator {
+            background: #f59f0b;        /* warm orange */
+            color: #ffffff;
+            font-weight: 500;
+            box-shadow: 
+                8px 8px 16px #babecc,
+                -8px -8px 16px #ffffff;
+        }
+
+        /* hover state for operators – slightly deeper */
+        .button-grid .operator:hover {
+            filter: brightness(0.95);
+        }
+
+        /* active (inset) for operators – same inset but keep color */
+        .button-grid .operator:active {
+            box-shadow: 
+                inset 6px 6px 12px #b3860a,
+                inset -6px -6px 12px #ffc107;
+            background: #e5940a;
+        }
+
+        /* ---------- ZERO & SPECIAL BUTTONS SAME AS NORMAL ---------- */
+        /* All non‑operator buttons keep the light gray neumorph (already default) */
+
+        /* make the '0' button slightly different if needed – but square */
+        /* everything stays square, as required */
+
+        /* ---------- RESPONSIVE TWEAKS ---------- */
+        @media (max-width: 400px) {
+            .calculator {
+                padding: 1.2rem 1rem 1.5rem 1rem;
+            }
+            .display {
+                font-size: 2rem;
+                padding: 0.8rem 1rem;
+                min-height: 4.5rem;
+            }
+            .button-grid {
+                gap: 0.8rem;
+            }
+            .button-grid button {
+                font-size: 1.4rem;
+                border-radius: 18px;
+            }
+        }
+
+        /* small screens */
+        @media (max-width: 320px) {
+            .button-grid button {
+                font-size: 1.2rem;
+            }
+            .display {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* extra: smooth transition for display updates */
+        .display {
+            transition: color 0.1s;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <!-- DISPLAY AREA -->
+        <div class="display" id="calcDisplay">0</div>
+
+        <!-- BUTTON GRID -->
+        <div class="button-grid">
+            <!-- row 1: AC, ±, %, ÷ -->
+            <button class="function" onclick="handleButton('AC')">AC</button>
+            <button class="function" onclick="handleButton('±')">±</button>
+            <button class="function" onclick="handleButton('%')">%</button>
+            <button class="operator" onclick="handleButton('÷')">÷</button>
+
+            <!-- row 2: 7,8,9, × -->
+            <button onclick="handleButton('7')">7</button>
+            <button onclick="handleButton('8')">8</button>
+            <button onclick="handleButton('9')">9</button>
+            <button class="operator" onclick="handleButton('×')">×</button>
+
+            <!-- row 3: 4,5,6, − -->
+            <button onclick="handleButton('4')">4</button>
+            <button onclick="handleButton('5')">5</button>
+            <button onclick="handleButton('6')">6</button>
+            <button class="operator" onclick="handleButton('−')">−</button>
+
+            <!-- row 4: 1,2,3, + -->
+            <button onclick="handleButton('1')">1</button>
+            <button onclick="handleButton('2')">2</button>
+            <button onclick="handleButton('3')">3</button>
+            <button class="operator" onclick="handleButton('+')">+</button>
+
+            <!-- row 5: 0, ., 00, = -->
+            <button onclick="handleButton('0')">0</button>
+            <button onclick="handleButton('.')">.</button>
+            <button onclick="handleButton('00')">00</button>
+            <button class="operator" onclick="handleButton('=')">=</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- CORE STATE ----------
+            const displayEl = document.getElementById('calcDisplay');
+
+            // current shown value (as string, to preserve zeros and dots)
+            let currentInput = '0';          
+            // previous operand (number) for calculation
+            let previousOperand = null;       
+            // current operator (internal symbol: '+', '-', '*', '/')
+            let operator = null;               
+            // flag: if true, next digit will overwrite display (after operator)
+            let shouldResetDisplay = false;    
+            // error state (e.g., division by zero)
+            let isError = false;                
+
+            // ---------- HELPER: UPDATE DISPLAY ----------
+            function updateDisplay(value) {
+                displayEl.innerText = value;
+            }
+
+            // ---------- RESET (AC) ----------
+            function resetCalculator() {
+                currentInput = '0';
+                previousOperand = null;
+                operator = null;
+                shouldResetDisplay = false;
+                isError = false;
+                updateDisplay(currentInput);
+            }
+
+            // ---------- ERROR HANDLING ----------
+            function setError() {
+                isError = true;
+                currentInput = 'Error';
+                previousOperand = null;
+                operator = null;
+                shouldResetDisplay = true;
+                updateDisplay('Error');
+            }
+
+            // ---------- BASIC CALCULATION ----------
+            function calculate(a, b, op) {
+                switch(op) {
+                    case '+': return a + b;
+                    case '-': return a - b;
+                    case '*': return a * b;
+                    case '/': 
+                        if (b === 0) return 'Error';
+                        return a / b;
+                    default: return b;  // fallback
+                }
+            }
+
+            // ---------- HANDLE NUMBERS (0-9, 00, .) ----------
+            function handleNumberInput(val) {
+                // if error state, block input (only AC works)
+                if (isError) return;
+
+                // special: decimal point – prevent multiple dots
+                if (val === '.') {
+                    if (shouldResetDisplay) {
+                        currentInput = '0.';
+                        shouldResetDisplay = false;
+                        updateDisplay(currentInput);
+                        return;
+                    }
+                    if (currentInput.includes('.')) return; // already has dot
+                    // if no dot, just append
+                    currentInput += '.';
+                    updateDisplay(currentInput);
+                    return;
+                }
+
+                // for numbers (including '00')
+                if (shouldResetDisplay) {
+                    // start fresh with new number
+                    currentInput = (val === '00') ? '00' : val;
+                    shouldResetDisplay = false;
+                } else {
+                    // handle leading zero logic: if current is "0" and we press a number (not dot)
+                    if (currentInput === '0' && val !== '00') {
+                        currentInput = val;      // replace single zero
+                    } else if (currentInput === '0' && val === '00') {
+                        currentInput = '00';      // replace with double zero
+                    } else {
+                        // normal append
+                        currentInput += val;
+                    }
+                }
+
+                // remove excessive leading zeros? but keep as string, it's fine.
+                // optional: if someone types "000", it's valid but we keep.
+                updateDisplay(currentInput);
+            }
+
+            // ---------- TOGGLE SIGN (±) ----------
+            function toggleSign() {
+                if (isError) return;
+                if (currentInput === '0' || currentInput === 'Error') return;
+                // if it starts with '-', remove it; otherwise add '-'
+                if (currentInput.startsWith('-')) {
+                    currentInput = currentInput.substring(1);
+                } else {
+                    currentInput = '-' + currentInput;
+                }
+                updateDisplay(currentInput);
+            }
+
+            // ---------- PERCENTAGE (%) ----------
+            function applyPercentage() {
+                if (isError) return;
+                if (currentInput === 'Error') return;
+                let num = parseFloat(currentInput);
+                if (isNaN(num)) return;
+                num = num / 100;
+                currentInput = num.toString();
+                updateDisplay(currentInput);
+            }
+
+            // ---------- HANDLE OPERATORS (÷, ×, −, +) ----------
+            function handleOperatorInput(symbol) {
+                if (isError) return;
+
+                // map displayed symbol to internal operator
+                const opMap = {
+                    '÷': '/',
+                    '×': '*',
+                    '−': '-',
+                    '+': '+'
+                };
+                const newOp = opMap[symbol];
+
+                // if there's already a previous operand and an operator,
+                // and we have a current number (not reset mode) → compute chain
+                if (previousOperand !== null && operator !== null && !shouldResetDisplay && currentInput !== '') {
+                    // compute pending operation
+                    const a = previousOperand;
+                    const b = parseFloat(currentInput);
+                    const result = calculate(a, b, operator);
+                    if (result === 'Error') {
+                        setError();
+                        return;
+                    }
+                    // store result as previous, and set new operator
+                    previousOperand = result;
+                    currentInput = result.toString();
+                    updateDisplay(currentInput);
+                    operator = newOp;
+                    shouldResetDisplay = true;   // next number will start fresh
+                } 
+                else if (previousOperand === null) {
+                    // first operator: store current as first operand
+                    previousOperand = parseFloat(currentInput);
+                    operator = newOp;
+                    shouldResetDisplay = true;
+                }
+                else {
+                    // operator exists, but we are in shouldResetDisplay (just typed operator before)
+                    // simply replace the operator
+                    operator = newOp;
+                }
+            }
+
+            // ---------- EQUALS (=) ----------
+            function calculateResult() {
+                if (isError) return;
+
+                // we need both operands and an operator, and currentInput should be valid
+                if (previousOperand !== null && operator !== null && !shouldResetDisplay && currentInput !== '') {
+                    const a = previousOperand;
+                    const b = parseFloat(currentInput);
+                    const result = calculate(a, b, operator);
+                    if (result === 'Error') {
+                        setError();
+                        return;
+                    }
+                    // update everything
+                    currentInput = result.toString();
+                    previousOperand = null;      // after equals, chain is reset
+                    operator = null;
+                    shouldResetDisplay = true;    // next number clears display
+                    updateDisplay(currentInput);
+                }
+                // edge: if only one number and equals, do nothing (or just keep)
+                // we ignore.
+            }
+
+            // ---------- MASTER HANDLER (called from buttons) ----------
+            window.handleButton = function(value) {
+                // AC works even in error state
+                if (value === 'AC') {
+                    resetCalculator();
+                    return;
+                }
+
+                // if error, ignore everything else (already handled inside functions, but double-check)
+                if (isError) return;
+
+                // classify input
+                if (!isNaN(value) || value === '.' || value === '00') {
+                    // numbers or dot or double zero
+                    handleNumberInput(value);
+                } 
+                else if (value === '±') {
+                    toggleSign();
+                }
+                else if (value === '%') {
+                    applyPercentage();
+                }
+                else if (value === '=') {
+                    calculateResult();
+                }
+                else if (['÷', '×', '−', '+'].includes(value)) {
+                    handleOperatorInput(value);
+                }
+                // unknown: ignore
+            };
+
+            // optional: initial display
+            resetCalculator();
+
+            // tiny extra: avoid accidental double taps on mobile causing zoom etc (just for nicer ux)
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();  // prevents double-tap zoom, but doesn't break click
+                }, { passive: false });
+            });
+
+        })();
+    </script>
+</body>
+</html>
